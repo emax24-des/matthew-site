@@ -74,7 +74,7 @@
     const upd=()=>{const w=items[0].offsetWidth+12;const i=Math.round(c.scrollLeft/(w||1));ds.forEach((x,k)=>x.classList.toggle('on',k===Math.min(i,items.length-1)))};c.addEventListener('scroll',upd,{passive:true});upd()});
   /* hero scene loop */
   {const sc=document.getElementById('mwScene');if(sc){const T=document.getElementById('mwScT'),I=document.getElementById('mwScIn'),S=sc.querySelector('.sd');
-   const msg='Лосось 150 г, рис 150 г, брокколи 120 г';const wait=ms=>new Promise(r=>setTimeout(r,ms));let vis=false,run=false;
+   const msg=sc.dataset.msg||'Лосось 150 г, рис 150 г, брокколи 120 г';const wait=ms=>new Promise(r=>setTimeout(r,ms));let vis=false,run=false;
    const fmt=t=>Math.floor(t/60)+':'+String(t%60).padStart(2,'0');
    const loop=async()=>{if(run)return;run=true;
      while(vis){sc.classList.remove('new','sheet','res');I.textContent='';I.className='';
