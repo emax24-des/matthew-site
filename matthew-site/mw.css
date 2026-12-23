@@ -397,6 +397,14 @@ body{background:#070B08}
 .mw-dlg .dots{position:absolute;left:clamp(22px,2.8vw,32px);top:clamp(20px,2.4vw,28px)}
 .mw-js .mw-dlg .msg{transition:opacity .6s var(--ease),transform .6s var(--ease)!important}
 
+/* perf */
+.mw-off,.mw-off *{animation-play-state:paused!important}
+.mw-btn::after{animation-iteration-count:3!important}
+.mw-btn:hover::after{animation:mwshine 1.6s ease-in-out 1!important}
+.mw-hp,.mw-bar{-webkit-backdrop-filter:blur(8px)!important;backdrop-filter:blur(8px)!important}
+.mw-garl{will-change:transform;transform:translateZ(0)}
+.mw-garl i{will-change:opacity}
+
 
 .mw-bgfx{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
 .mw-bgfx::before{content:"";position:absolute;inset:0;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:72px 72px;mask-image:radial-gradient(70% 55% at 60% 22%,#000 10%,transparent 75%);-webkit-mask-image:radial-gradient(70% 55% at 60% 22%,#000 10%,transparent 75%);opacity:.55}

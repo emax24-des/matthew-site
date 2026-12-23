@@ -41,9 +41,9 @@
    m.addEventListener('click',e=>{if(e.target.closest('a'))setO(false)});
    const ids=links.filter(a=>a.getAttribute('href')[0]==='#').map(a=>a.getAttribute('href').slice(1));
    const upd=()=>{let cur='';ids.forEach(id=>{const el=document.getElementById(id);if(el&&el.getBoundingClientRect().top<innerHeight*.4)cur=id});all.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+cur))};
-   addEventListener('scroll',upd,{passive:true});upd()}
+   let rq=0;addEventListener('scroll',()=>{if(!rq){rq=1;requestAnimationFrame(()=>{rq=0;upd()})}},{passive:true});upd()}
   /* new year: snow + garland */
-  {const g=document.createElement('div');g.className='mw-gsnow';g.setAttribute('aria-hidden','true');const N=matchMedia('(max-width:700px)').matches?22:38;let h='';
+  {const g=document.createElement('div');g.className='mw-gsnow';g.setAttribute('aria-hidden','true');const N=matchMedia('(max-width:700px)').matches?12:24;let h='';
    for(let i=0;i<N;i++){const z=Math.random();h+=`<i style="left:${(Math.random()*100).toFixed(1)}%;width:${(2+z*4).toFixed(1)}px;height:${(2+z*4).toFixed(1)}px;opacity:${(.25+z*.5).toFixed(2)};animation-duration:${(10+(1-z)*14).toFixed(1)}s;animation-delay:${(-Math.random()*24).toFixed(1)}s;--dx:${(Math.random()*90-45).toFixed(0)}px"></i>`}
    g.innerHTML=h;if(!RM)document.querySelector('.mw').appendChild(g);
    const bar=document.querySelector('.mw-bar');if(bar){const gl=document.createElement('div');gl.className='mw-garl';gl.setAttribute('aria-hidden','true');const C=['#FF5A4E','#FFD15C','#7EE06A','#6FA8FF','#C98BFF'];const n=matchMedia('(max-width:700px)').matches?9:22;gl.innerHTML=Array.from({length:n},(_,i)=>`<i style="--c:${C[i%5]};--d:${(i*.37%2.4).toFixed(2)}s"></i>`).join('');bar.appendChild(gl)}}
@@ -88,13 +88,18 @@
   /* dialog intros: ask, typing, answer */
   {if(!RM){const io2=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const d=e.target;io2.unobserve(d);d.classList.add('in','typing');setTimeout(()=>{d.classList.remove('typing');d.classList.add('done')},750)}),{threshold:.2,rootMargin:'0px 0px -8% 0px'});
    document.querySelectorAll('.mw-dlg').forEach(d=>io2.observe(d))}else document.querySelectorAll('.mw-dlg').forEach(d=>d.classList.add('in','done'))}
-  /* smooth wheel scroll (desktop mouse/trackpad only) */
+  /* perf: pause animations off-screen */
+  {const io3=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('mw-off',!e.isIntersecting)),{rootMargin:'100px'});
+   document.querySelectorAll('#mwScene,.mw-mq,.mw-fin,.mw-stack,.mw-fx').forEach(el=>io3.observe(el));
+   document.addEventListener('visibilitychange',()=>{const g=document.querySelector('.mw-gsnow');if(g)g.style.display=document.hidden?'none':''})}
+  /* smooth wheel scroll (desktop mouse wheel only) */
   {if(!RM&&matchMedia('(pointer:fine)').matches){const de=document.documentElement;let tgt=scrollY,cur=scrollY,run=false,lt=0;
    const max=()=>de.scrollHeight-innerHeight;
    const inner=(el,dy)=>{for(;el&&el!==document.body&&el!==de;el=el.parentElement){const o=getComputedStyle(el).overflowY;if((o==='auto'||o==='scroll')&&el.scrollHeight>el.clientHeight+1&&(dy>0?el.scrollTop+el.clientHeight<el.scrollHeight-1:el.scrollTop>0))return true}return false};
-   const step=t=>{const dt=Math.min(64,t-(lt||t));lt=t;const k=1-Math.pow(.9,dt/16.7||1);cur+=(tgt-cur)*k;if(Math.abs(tgt-cur)<.5){cur=tgt;run=false}window.scrollTo({top:cur,behavior:'instant'});if(run)requestAnimationFrame(step);else lt=0};
+   const step=t=>{const dt=Math.min(64,t-(lt||t));lt=t;const k=1-Math.pow(.84,dt/16.7||1);cur+=(tgt-cur)*k;if(Math.abs(tgt-cur)<.5){cur=tgt;run=false}window.scrollTo({top:cur,behavior:'instant'});if(run)requestAnimationFrame(step);else lt=0};
    addEventListener('wheel',e=>{if(e.ctrlKey||de.classList.contains('mw-lock')||document.body.classList.contains('mw-lock'))return;
      if(Math.abs(e.deltaX)>Math.abs(e.deltaY)||inner(e.target,e.deltaY))return;
+     const mouse=e.wheelDeltaY?Math.abs(e.wheelDeltaY)%120===0&&Math.abs(e.deltaY)>=40:e.deltaMode!==0;if(!mouse){run=false;return}
      e.preventDefault();const d=e.deltaY*(e.deltaMode===1?40:e.deltaMode===2?innerHeight:1);
      if(!run){tgt=cur=scrollY}tgt=Math.max(0,Math.min(max(),tgt+d));if(!run){run=true;requestAnimationFrame(step)}},{passive:false});
    addEventListener('scroll',()=>{if(!run)tgt=cur=scrollY},{passive:true});
