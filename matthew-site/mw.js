@@ -38,7 +38,7 @@
    const all=[...links,...m.querySelectorAll('.mw-ml a')];
    const fit=()=>{const w=document.getElementById('mwLinks');links.forEach(a=>a.hidden=false);nav.classList.add('more');const narrow=innerWidth<=760;if(!narrow){nav.classList.remove('more');for(let i=links.length-1;i>=0&&w.scrollWidth>w.clientWidth+1;i--){links[i].hidden=true;nav.classList.add('more')}if(links.filter(a=>!a.hidden).length<3)links.forEach(a=>a.hidden=true)}b.querySelector('b').textContent=links.some(a=>!a.hidden)?'Ещё':'Меню'};
    const setO=o=>{nav.classList.toggle('open',o);b.setAttribute('aria-expanded',o);document.documentElement.classList.toggle('mw-lock',o)};b.addEventListener('click',()=>setO(!nav.classList.contains('open')));addEventListener('keydown',e=>{if(e.key==='Escape')setO(false)});
-   m.addEventListener('click',e=>{if(e.target.closest('a'))setO(false)});
+   m.addEventListener('click',e=>{if(e.target.closest('a'))setO(false)});addEventListener('pageshow',()=>setO(false));addEventListener('touchstart',()=>{if(!nav.classList.contains('open'))document.documentElement.classList.remove('mw-lock')},{passive:true});
    const ids=links.filter(a=>a.getAttribute('href')[0]==='#').map(a=>a.getAttribute('href').slice(1));
    const upd=()=>{let cur='';ids.forEach(id=>{const el=document.getElementById(id);if(el&&el.getBoundingClientRect().top<innerHeight*.4)cur=id});all.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+cur))};
    let rq=0;addEventListener('scroll',()=>{if(!rq){rq=1;requestAnimationFrame(()=>{rq=0;upd()})}},{passive:true});upd()}
